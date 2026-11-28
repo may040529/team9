@@ -112,10 +112,23 @@ def delete():
     return "Delete機能は開発中です"
 
 
-# List：濵川担当
+
+# List：写真一覧の表示
 @app.route('/list', methods=['GET'])
 def list_photos():
-    return "List機能は開発中です"
+    # データベースから写真情報を取得
+    cur = g.db.cursor()
+
+    cur.execute(
+        'SELECT id, filename, taken_date, location, description '
+        'FROM photos WHERE deleted = 0 ORDER BY id DESC'
+    )
+
+    # 検索結果をすべて取得
+    photos = cur.fetchall()
+
+    # 写真一覧をHTMLに渡す
+    return render_template('list.html', photos=photos)
 
 
 if __name__ == '__main__':
