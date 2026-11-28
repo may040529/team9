@@ -1,51 +1,40 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>Read a ToDo Item</title>
+    <title>写真の詳細表示</title>
 </head>
 <body>
-    <h1>Read a ToDo Item</h1>
+    <h1>写真の詳細表示</h1>
 
-    <!-- TODOをIDで検索 -->
-    <form method="POST" action="/read">
-        <label for="id">ID:</label>
-        <input type="number" id="id" name="id" required>
-        <button type="submit" name="action" value="read">Read</button>
+    <!-- 写真をIDで検索 -->
+    <form method="GET" action="/read">
+        <label for="id">写真ID：</label>
+        <input type="number" id="id" name="id" min="1" required>
+        <button type="submit">検索</button>
     </form>
 
-    <p>{{ message }}</p>
-
-    {% if task %}
-        <h2>ToDo Details</h2>
-        <p>ID: {{ task[0] }}</p>
-        <p>Title: {{ task[1] }}</p>
-        <p>Done: {{ task[2] }}</p>
-
-        <!-- 完了状態を変更 -->
-        <h3>Update</h3>
-        <form method="POST" action="/read">
-            <input type="hidden" name="id" value="{{ task[0] }}">
-
-            <select name="done">
-                <option value="0" {% if not task[2] %}selected{% endif %}>Not Done</option>
-                <option value="1" {% if task[2] %}selected{% endif %}>Done</option>
-            </select>
-
-            <button type="submit" name="action" value="update">Update</button>
-        </form>
-
-        <!-- TODOを削除 -->
-        <h3>Delete</h3>
-        <form method="POST" action="/read"
-              onsubmit="return confirm('Delete this ToDo?');">
-            <input type="hidden" name="id" value="{{ task[0] }}">
-
-            <button type="submit" name="action" value="delete">Delete</button>
-        </form>
+    <!-- 検索結果のメッセージ -->
+    {% if message %}
+        <p>{{ message }}</p>
     {% endif %}
 
-    <p>Go back to <a href="/">Index</a></p>
+    <!-- 写真が見つかった場合 -->
+    {% if photo %}
+        <h2>写真情報</h2>
+
+        <img src="{{ url_for('static', filename='uploads/' + photo[1]) }}"
+             alt="登録された写真"
+             width="300">
+
+        <p>ID：{{ photo[0] }}</p>
+        <p>ファイル名：{{ photo[1] }}</p>
+        <p>撮影日：{{ photo[2] or '未登録' }}</p>
+        <p>場所：{{ photo[3] or '未登録' }}</p>
+        <p>説明：{{ photo[4] or '未登録' }}</p>
+    {% endif %}
+
+    <p><a href="/list">写真一覧に戻る</a></p>
+    <p><a href="/">トップページに戻る</a></p>
 </body>
 </html>

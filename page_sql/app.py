@@ -45,21 +45,9 @@ def teardown_request(exception):
     if db is not None:
         db.close()
 
-
 # 写真管理用データベースを初期化
 with app.app_context():
     init_db()
-    
-#     cur=g.db.cursor()
-#     cur.execute(query_create_table)        
-#     g.db.commit()
-#     teardown_request(exception=None)
-
-with app.app_context():
-#    before_request()
-    init_db()
-#    teardown_request(exception=None)
-
 
 @app.route('/', methods=['GET'])
 def index():
@@ -72,10 +60,44 @@ def create():
     return "Create機能は開発中です"
 
 
-# Read：濵川担当
+
+# Read：写真の詳細表示
 @app.route('/read', methods=['GET'])
 def read():
-    return "Read機能は開発中です"
+    # URLから写真IDを取得
+    photo_id = request.args.get('id', type=int)
+
+    # IDが指定されていない場合
+    if photo_id is None:
+        return render_template('read.html', photo=None, message=None)
+
+    # 不正なIDの場合
+    if photo_id < 1:
+        return render_template(
+            'read.html',
+            photo=None,
+            message='正しい写真IDを入力してください'
+        )
+
+    # データベースから写真を検索
+    cur = g.db.cursor()
+    cur.execute(
+        'SELECT id, filename, taken_date, location, description '
+        'FROM photos WHERE id = ? AND deleted = 0',
+        (photo_id,)
+    )
+    photo = cur.fetchone()
+
+    # 写真が見つからない場合
+    if photo is None:
+        return render_template(
+            'read.html',
+            photo=None,
+            message='指定された写真は見つかりませんでした'
+        )
+
+    # 写真の詳細情報を表示
+    return render_template('read.html', photo=photo, message=None)
 
 
 # Update：川﨑担当
