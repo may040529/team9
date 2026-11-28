@@ -29,6 +29,18 @@
                         詳細を見る
                     </a>
                 </p>
+
+
+                <!-- 写真の削除ボタン -->
+                <form method="POST" action="{{ url_for('delete') }}"
+                    onsubmit="return confirm('本当にこの写真を削除しますか？');">
+
+                    <input type="hidden" name="id" value="{{ photo[0] }}">
+
+                    <button type="submit">削除する</button>
+                </form>
+
+
             </div>
 
             <hr>

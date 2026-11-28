@@ -106,10 +106,42 @@ def update():
     return "Update機能は開発中です"
 
 
-# Delete：濵川担当
-@app.route('/delete', methods=['GET', 'POST'])
+
+# Delete：写真の論理削除
+@app.route('/delete', methods=['POST'])
 def delete():
-    return "Delete機能は開発中です"
+    # 削除対象の写真IDを取得
+    photo_id = request.form.get('id', type=int)
+
+    # 不正なIDの場合
+    if photo_id is None or not (1 <= photo_id <= 9223372036854775807):
+        return render_template(
+            'delete.html',
+            message='正しい写真IDを指定してください'
+        ), 400
+
+    # 写真を論理削除する
+    cur = g.db.cursor()
+
+    cur.execute(
+        'UPDATE photos SET deleted = 1 '
+        'WHERE id = ? AND deleted = 0',
+        (photo_id,)
+    )
+
+    # 写真が存在しない、または削除済みの場合
+    if cur.rowcount == 0:
+        return render_template(
+            'delete.html',
+            message='指定された写真は存在しないか、すでに削除されています'
+        ), 404
+
+    # データベースに変更を保存
+    g.db.commit()
+
+    # 写真一覧画面に戻る
+    return redirect(url_for('list_photos'))
+
 
 
 
