@@ -69,7 +69,33 @@ def index():
 # Create：川﨑担当
 @app.route('/create', methods=['GET', 'POST'])
 def create():
-    return "Create機能は開発中です"
+    if request.method == 'POST':
+
+        file = request.files['image']
+        taken_date = request.form['taken_date']
+        location = request.form['location']
+        description = request.form['description']
+        
+        if file.filename == '':
+            return "画像を選択してください"
+        
+        if not file.filename.lower().endswith(('.jpg', '.jpeg', '.png')):
+            return "JPEG・JPG・PNG形式の画像を選択してください"
+        
+        filename = file.filename
+        file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+        
+        cur = g.db.cursor()
+        cur.execute('''
+            INSERT INTO photos (filename, taken_date, location, description)
+            VALUES (?, ?, ?, ?)
+        ''', (filename, taken_date, location, description))
+
+        g.db.commit()
+
+        return "写真を登録しました"
+
+    return render_template('create.html')
 
 
 # Read：濵川担当
@@ -81,7 +107,48 @@ def read():
 # Update：川﨑担当
 @app.route('/update', methods=['GET', 'POST'])
 def update():
-    return "Update機能は開発中です"
+    message = ""
+    photo = None
+
+    if request.method == 'POST':
+
+        id = request.form['id']
+
+        if 'taken_date' in request.form:
+
+            taken_date = request.form['taken_date']
+            location = request.form['location']
+            description = request.form['description']
+
+            cur = g.db.cursor()
+            cur.execute('''
+                UPDATE photos
+                SET taken_date=?, location=?, description=?
+                WHERE id=? AND deleted=0
+            ''', (taken_date, location, description, id))
+
+            g.db.commit()
+
+            if cur.rowcount > 0:
+                message = "写真情報を更新しました"
+            else:
+                message = "写真が見つかりません"
+
+        else:
+
+            cur = g.db.cursor()
+            cur.execute('''
+                SELECT id, taken_date, location, description
+                FROM photos
+                WHERE id=? AND deleted=0
+            ''', (id,))
+
+            photo = cur.fetchone()
+
+            if photo is None:
+                message = "写真が見つかりません"
+
+    return render_template('update.html',message=message,photo=photo)
 
 
 # Delete：濵川担当
