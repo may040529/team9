@@ -1,22 +1,44 @@
 <!doctype html>
 <html lang="ja">
-    <head>  
+    <head>
         <meta charset="UTF-8"/>
-        <title>Update a ToDo Item</title>
+        <title>Update Photo</title>
     </head>
     <body>
-        <h1>Update a ToDo Item</h1>
+        <h1>Update Photo</h1>
 
-        {{result}}
+        <p>{{ message }}</p>
 
-        <form method="POST" target="/update">
+        <form method="POST" action="/update">
             <label for="id">Search ID:</label>
             <input type="text" id="id" name="id" required>
-            <label for="done">Update Done:</label>
-            <input type="text" id="done" name="done" required>
-            <input type="submit" value="Update">            
+            <input type="submit" value="Search">
         </form>
-    
-    <p>Go back to <a href="/">Index</a></p>
+
+        {% if photo %}
+        <h2>Update Photo Information</h2>
+
+        <form method="POST" action="/update">
+            <input type="hidden" name="id" value="{{ photo[0] }}">
+
+            <label for="taken_date">撮影日:</label>
+            <input type="date" id="taken_date" name="taken_date"
+                   value="{{ photo[1] }}">
+            <br><br>
+
+            <label for="location">撮影場所:</label>
+            <input type="text" id="location" name="location"
+                   value="{{ photo[2] }}">
+            <br><br>
+
+            <label for="description">説明:</label>
+            <textarea id="description" name="description">{{ photo[3] }}</textarea>
+            <br><br>
+
+            <input type="submit" value="Update">
+        </form>
+        {% endif %}
+
+        <p>Go back to <a href="/">Index</a></p>
     </body>
 </html>
