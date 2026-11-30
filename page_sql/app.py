@@ -45,21 +45,9 @@ def teardown_request(exception):
     if db is not None:
         db.close()
 
-
 # 写真管理用データベースを初期化
 with app.app_context():
     init_db()
-    
-#     cur=g.db.cursor()
-#     cur.execute(query_create_table)        
-#     g.db.commit()
-#     teardown_request(exception=None)
-
-with app.app_context():
-#    before_request()
-    init_db()
-#    teardown_request(exception=None)
-
 
 @app.route('/', methods=['GET'])
 def index():
@@ -98,10 +86,44 @@ def create():
     return render_template('create.html')
 
 
-# Read：濵川担当
+
+# Read：写真の詳細表示
 @app.route('/read', methods=['GET'])
 def read():
-    return "Read機能は開発中です"
+    # URLから写真IDを取得
+    photo_id = request.args.get('id', type=int)
+
+    # IDが指定されていない場合
+    if photo_id is None:
+        return render_template('read.html', photo=None, message=None)
+
+    # 不正なIDの場合
+    if photo_id < 1:
+        return render_template(
+            'read.html',
+            photo=None,
+            message='正しい写真IDを入力してください'
+        )
+
+    # データベースから写真を検索
+    cur = g.db.cursor()
+    cur.execute(
+        'SELECT id, filename, taken_date, location, description '
+        'FROM photos WHERE id = ? AND deleted = 0',
+        (photo_id,)
+    )
+    photo = cur.fetchone()
+
+    # 写真が見つからない場合
+    if photo is None:
+        return render_template(
+            'read.html',
+            photo=None,
+            message='指定された写真は見つかりませんでした'
+        )
+
+    # 写真の詳細情報を表示
+    return render_template('read.html', photo=photo, message=None)
 
 
 # Update：川﨑担当
@@ -151,16 +173,61 @@ def update():
     return render_template('update.html',message=message,photo=photo)
 
 
-# Delete：濵川担当
-@app.route('/delete', methods=['GET', 'POST'])
+
+# Delete：写真の論理削除
+@app.route('/delete', methods=['POST'])
 def delete():
-    return "Delete機能は開発中です"
+    # 削除対象の写真IDを取得
+    photo_id = request.form.get('id', type=int)
+
+    # 不正なIDの場合
+    if photo_id is None or not (1 <= photo_id <= 9223372036854775807):
+        return render_template(
+            'delete.html',
+            message='正しい写真IDを指定してください'
+        ), 400
+
+    # 写真を論理削除する
+    cur = g.db.cursor()
+
+    cur.execute(
+        'UPDATE photos SET deleted = 1 '
+        'WHERE id = ? AND deleted = 0',
+        (photo_id,)
+    )
+
+    # 写真が存在しない、または削除済みの場合
+    if cur.rowcount == 0:
+        return render_template(
+            'delete.html',
+            message='指定された写真は存在しないか、すでに削除されています'
+        ), 404
+
+    # データベースに変更を保存
+    g.db.commit()
+
+    # 写真一覧画面に戻る
+    return redirect(url_for('list_photos'))
 
 
-# List：濵川担当
+
+
+# List：写真一覧の表示
 @app.route('/list', methods=['GET'])
 def list_photos():
-    return "List機能は開発中です"
+    # データベースから写真情報を取得
+    cur = g.db.cursor()
+
+    cur.execute(
+        'SELECT id, filename, taken_date, location, description '
+        'FROM photos WHERE deleted = 0 ORDER BY id DESC'
+    )
+
+    # 検索結果をすべて取得
+    photos = cur.fetchall()
+
+    # 写真一覧をHTMLに渡す
+    return render_template('list.html', photos=photos)
 
 
 if __name__ == '__main__':

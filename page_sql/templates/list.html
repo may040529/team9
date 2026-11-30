@@ -1,12 +1,56 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ja">
-    <head>  
-        <meta charset="UTF-8"/>
-        <title>List ToDo Items</title>
-    </head>
-    <body>
-        <h1>List ToDo Items</h1>
-        {{ list | safe }}
-        <p>Go Back to <a href="/">Index</a></p>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <title>写真一覧</title>
+</head>
+<body>
+    <h1>写真一覧</h1>
+
+    <p>登録されている写真：{{ photos | length }}件</p>
+
+    {% if photos %}
+        {% for photo in photos %}
+
+            <div>
+                <h2>写真ID：{{ photo[0] }}</h2>
+
+                <img src="{{ url_for('static', filename='uploads/' + photo[1]) }}"
+                     alt="登録された写真"
+                     width="200">
+
+                <p>撮影日：{{ photo[2] or '未登録' }}</p>
+                <p>場所：{{ photo[3] or '未登録' }}</p>
+                <p>説明：{{ photo[4] or '未登録' }}</p>
+
+                <p>
+                    <a href="{{ url_for('read', id=photo[0]) }}">
+                        詳細を見る
+                    </a>
+                </p>
+
+
+                <!-- 写真の削除ボタン -->
+                <form method="POST" action="{{ url_for('delete') }}"
+                    onsubmit="return confirm('本当にこの写真を削除しますか？');">
+
+                    <input type="hidden" name="id" value="{{ photo[0] }}">
+
+                    <button type="submit">削除する</button>
+                </form>
+
+
+            </div>
+
+            <hr>
+
+        {% endfor %}
+    {% else %}
+        <p>登録されている写真はありません。</p>
+    {% endif %}
+
+    <p><a href="/create">写真を登録する</a></p>
+    <p><a href="/">トップページに戻る</a></p>
+</body>
 </html>
